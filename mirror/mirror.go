@@ -28,6 +28,10 @@ const (
 	defaultSyncFrequency = 60 * time.Second
 	connectionRetries    = 3
 
+	// Transient network resets recover on the next attempt, so only log
+	// at error level once this many syncs in a row have failed.
+	errorAfterFailures = 3
+
 	// Preserve 5% of the filesystem. Do not allow this module to fill the drive.
 	minFreeFraction = 0.05
 )
@@ -187,7 +191,11 @@ func (m *mirror) syncLoop(ctx context.Context) {
 
 		if err := m.doSync(ctx); err != nil {
 			consecutiveFailures++
-			m.logger.Errorf("Error in sync loop (attempt %d): %s", consecutiveFailures, err)
+			if consecutiveFailures >= errorAfterFailures {
+				m.logger.Errorf("Error in sync loop (attempt %d): %s", consecutiveFailures, err)
+			} else {
+				m.logger.Warnf("Error in sync loop (attempt %d): %s", consecutiveFailures, err)
+			}
 
 			// Force reconnection on error.
 			m.closeConnection()
