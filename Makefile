@@ -1,5 +1,5 @@
 GO_BUILD_ENV := CGO_ENABLED=0
-GO_BUILD_FLAGS := -ldflags="-s -w"
+GO_BUILD_FLAGS := -trimpath -ldflags="-s -w"
 MODULE_BINARY := bin/viam-data-mirror
 
 .PHONY: build lint update test module.tar.gz packages module all setup clean upload
